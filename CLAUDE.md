@@ -73,7 +73,7 @@ profiling    (neutral leaf)    ── stdlib + itself only
 
 ## Tests
 
-`PYTHONPATH=. python -m pytest tests/ -q` (275 tests). Layout:
+`PYTHONPATH=. python -m pytest tests/ -q` (286 tests). Layout:
 `tests/test_diagnosis_*` (per-algorithm, share `diagnosis_helpers.py`),
 `test_transformations_characterization` (pins the FM→SAT-var-id **traversal
 order** — the invariant every diagnosis depends on), `test_solver_backend_port`,

@@ -59,14 +59,14 @@ Requires the repo to be pushed to a remote, and `git` on the machine.
 
 ```bash
 # pin a tag (recommended), or use @main / @<commit-sha>
-pip install "git+https://github.com/<user>/explanation.git@v0.1.0"
+pip install "git+https://github.com/<user>/explanation.git@v0.1.1"
 ```
 
 Private repo works too, with authentication:
 
 ```bash
 # via SSH key
-pip install "git+ssh://git@github.com/<user>/explanation.git@v0.1.0"
+pip install "git+ssh://git@github.com/<user>/explanation.git@v0.1.1"
 ```
 
 Put the same line in the project's `requirements.txt` or in `dependencies` of its
@@ -76,7 +76,7 @@ Put the same line in the project's `requirements.txt` or in `dependencies` of it
 
 ```bash
 pip install /path/to/explanation                       # plain local path
-pip install "git+file:///path/to/explanation@v0.1.0"   # local git, pinned
+pip install "git+file:///path/to/explanation@v0.1.1"   # local git, pinned
 ```
 
 `git+file://` gives a pinned snapshot but only on this machine (not portable) — prefer
@@ -90,7 +90,7 @@ Once published: `pip install explanation`.
 
 ```bash
 python -c "import explanation.api, profiling"   # both packages importable
-PYTHONPATH=. python -m pytest tests/ -q         # 275 tests (from a clone)
+PYTHONPATH=. python -m pytest tests/ -q         # 286 tests (from a clone)
 ```
 
 Consumers import through the single public façade — `from explanation.api import …`
