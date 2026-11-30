@@ -14,7 +14,7 @@ Completed 2026-07-19 (`92265be`, `1b5a924`).
 | Item | Evidence |
 |------|----------|
 | 56 framework sources ported byte-matched to the AcqMSS redesign | `explanation/` (50 modules, 5,741 LOC) + `profiling/` (6 modules, 1,244 LOC) |
-| Test suite ported + green | `PYTHONPATH=. python -m pytest tests/ -q` → **275 passed** |
+| Test suite ported + green | `PYTHONPATH=. python -m pytest tests/ -q` → **286 passed** (as of v0.1.1) |
 | Layering enforced, not just documented | `tests/test_boundary_guard.py` (3 framework rules; ADR-0002) |
 | Dependencies pinned exactly, clean-venv verified | `pyproject.toml` (`==2.6.0.dev4` ×3, `python-sat==0.1.8.dev17`) |
 | 11 framework ADRs ported; app-scoped ADRs left in AcqMSS | `docs/adr/` + index note |
@@ -66,10 +66,20 @@ half a design. **Read ADR-0014 before touching any of the three.**
 
 ## ⏸ Phase 3 — Release
 
-- **`v0.1.0` tag** — needed for reproducible pinning. Editable installs float on
-  working-copy state, so freezing results for a paper requires tagging the
-  framework and recording the tag in the experiment repo (`README.md` §
-  Reproducibility note).
+- **Tags for reproducible pinning** — editable installs float on working-copy
+  state, so freezing results for a paper requires pinning a framework tag in the
+  experiment repo (`README.md` § Reproducibility note). Latest: **`v0.1.1`**.
+  - ✅ `v0.1.0` (2026-09-03, `dca7c11`) — the Phase 0 port plus framework docs.
+  - ✅ `v0.1.1` (2026-11-30, `68a3dcb`) — correctness fixes; diagnosis and
+    conflict outputs change where they were wrong. HS-DAG now returns exactly the
+    minimal sets: rule 3.i pruning compares the label sets in the right direction,
+    the KBDiag labeler keeps its test-case state correct (single test case,
+    `B ∪ negTV` background, reused labels), and superseded labels and shared nodes
+    are cleaned up correctly. Assumption and Tseitin ids are allocated above every
+    variable in use (DIMACS: `p cnf` count, `c` catalog and clause literals).
+    New tests: a seeded brute-force property test for all four HS-DAG labelers
+    (`tests/test_hsdag_bruteforce.py`) and DIMACS id-allocation tests
+    (`tests/test_dimacs_id_allocation.py`).
 - **PyPI publish** — `README.md` documents this as case 4 ("once published:
   `pip install explanation`"). Until then, consumers use `git+https://…@<tag>`.
 

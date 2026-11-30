@@ -70,7 +70,7 @@ not in this repo.
 | `presets.py` | 57 | `ProfilerPreset`, `create_profiler` |
 | `__init__.py` | 49 | public surface (`from profiling import X`) |
 
-## Tests (`tests/`, 275 passing)
+## Tests (`tests/`, 286 passing)
 - Per-algorithm diagnosis: `test_diagnosis_{fastdiag,hsdag,kbdiag,quickxplain,
   quickxplain_wtc,redundancy}.py`, sharing `diagnosis_helpers.py` (config,
   resource paths, checker wiring).

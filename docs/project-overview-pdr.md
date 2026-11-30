@@ -103,7 +103,7 @@ never edit.
 
 ## Quality gates
 
-- `PYTHONPATH=. python -m pytest tests/ -q` — currently **275 passed**.
+- `PYTHONPATH=. python -m pytest tests/ -q` — currently **286 passed**.
 - Run `tests/test_boundary_guard.py` **first** after any structural change; it is
   the cheapest signal that a refactor broke the architecture.
 - Behavior is pinned by characterization tests asserting exact literal outputs.
