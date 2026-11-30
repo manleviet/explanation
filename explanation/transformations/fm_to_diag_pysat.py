@@ -1,3 +1,4 @@
+from itertools import chain
 from typing import Any, List
 
 from flamapy.metamodels.fm_metamodel.models.feature_model import (
@@ -91,9 +92,24 @@ class FmToDiagPysat(FmToPysat):
             self._create_negated_forms()
         else:
             # Set next_available_id for task preparation
-            self.destination_model.next_available_id = len(self.destination_model.variables) + 1
+            self.destination_model.next_available_id = self._first_free_id()
 
         return self.destination_model
+
+    def _first_free_id(self) -> int:
+        """Lowest id above every variable already used by the encoding.
+
+        Covers the feature variables, any auxiliary (Tseitin) variables the base
+        encoding introduced, and every clause literal, so negated-form and assumption
+        ids can never land on a real variable. Without auxiliary variables this is
+        ``len(variables) + 1`` (feature ids are allocated contiguously from 1).
+        """
+        model = self.destination_model
+        literals = (abs(lit) for clauses in model.constraint_map.values()
+                    for clause in clauses for lit in clause)
+        return max(chain(model.variables.values(),
+                         getattr(model, 'auxiliary_variables', ()),
+                         literals), default=0) + 1
 
     def _create_negated_forms(self) -> None:
         """Create negated forms for all constraints in constraint_map.
@@ -101,8 +117,8 @@ class FmToDiagPysat(FmToPysat):
         Uses Tseitin transformation for multi-clause constraints.
         Negated forms are stored in negated_constraint_map.
         """
-        # Start Tseitin variables after all feature variables
-        tseitin_var = len(self.destination_model.variables) + 1
+        # Start Tseitin variables above every variable the encoding already uses
+        tseitin_var = self._first_free_id()
 
         for description, clauses in self.destination_model.constraint_map.items():
             negated_clauses, tseitin_var = negate_cnf_tseitin(clauses, tseitin_var)

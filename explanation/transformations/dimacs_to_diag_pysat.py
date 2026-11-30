@@ -47,25 +47,33 @@ class DimacsToDiagPysat(DimacsReader):
 
         self._parse_clauses(model, clauses_lines)
 
-        # Create negated forms if requested
+        # The `c` catalog can be incomplete and a clause may use a variable no `c` line
+        # declares, so len(variables) alone would collide Tseitin/assumption ids with
+        # real variables and silently corrupt the diagnosis. Both branches start above
+        # every id in use.
+        first_free_id = self._first_free_id(model, declared_vars=int(problem_list[2]))
         if self.create_negation:
-            self._create_negated_forms(model)
+            self._create_negated_forms(model, first_free_id)
         else:
-            # Set next_available_id for task preparation (no Tseitin vars in DIMACS).
-            # Floor on the declared variable count (`p cnf <nvars>`): the `c` catalog
-            # can be incomplete, and a clause may use a variable no `c` line declares,
-            # so len(variables) alone would collide assumption/Tseitin ids with real
-            # variables and silently corrupt the diagnosis.
-            model.next_available_id = max(int(problem_list[2]), len(variables)) + 1
+            model.next_available_id = first_free_id
 
         return model
 
-    def _create_negated_forms(self, model: DiagnosisModel) -> None:
+    @staticmethod
+    def _first_free_id(model: DiagnosisModel, declared_vars: int) -> int:
+        """Lowest id above the declared `p cnf` count, the catalog and every clause literal."""
+        catalog_max = max(model.variables.values(), default=0)
+        literal_max = max((abs(lit) for clauses in model.constraint_map.values()
+                           for clause in clauses for lit in clause), default=0)
+        return max(declared_vars, catalog_max, literal_max) + 1
+
+    def _create_negated_forms(self, model: DiagnosisModel, first_free_id: int) -> None:
         """Create negated forms for all constraints in constraint_map.
 
-        Uses Tseitin transformation for multi-clause constraints.
+        Uses Tseitin transformation for multi-clause constraints; Tseitin ids start
+        at ``first_free_id``.
         """
-        tseitin_var = len(model.variables) + 1
+        tseitin_var = first_free_id
 
         for description, clauses in model.constraint_map.items():
             negated_clauses, tseitin_var = negate_cnf_tseitin(clauses, tseitin_var)
