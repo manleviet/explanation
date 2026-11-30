@@ -233,11 +233,11 @@ class HSDAG:
         return node.status != NodeStatus.OPEN or condition1 or self.can_prune(node)
 
     def can_prune(self, node_2prime: Node) -> bool:
-        # 3.i - if n is checked, and n'' is such that H(n) ⊆ H(n'), then close the node n''
+        # 3.i - if n is checked, and n'' is such that H(n) ⊆ H(n''), then close the node n''
         # n is a diagnosis
         for path_label in self.path_labels:
             # if node.path_label.containsAll(path_label):
-            if all(elem in path_label for elem in node_2prime.path_label):
+            if all(elem in node_2prime.path_label for elem in path_label):
                 node_2prime.status = NodeStatus.CLOSED
                 return True
 
@@ -273,6 +273,7 @@ class HSDAG:
             return
 
         non_min_labels: List[List] = []
+        superseded_labels: List[List] = []  # strict supersets of another label
         for first_label in self.node_labels:
             if contains(non_min_labels, first_label):
                 continue
@@ -287,6 +288,8 @@ class HSDAG:
                     continue
 
                 non_min_labels.append(greater)
+                if len(greater) > len(smaller):
+                    superseded_labels.append(greater)
                 # update the DAG
                 nodes = self.label_nodes_map.get(get_hashcode(greater))
 
@@ -305,6 +308,11 @@ class HSDAG:
             hashcode = get_hashcode(non_min_label)
             if hashcode in self.label_nodes_map:
                 del self.label_nodes_map[hashcode]  # non_min_labels.forEach(label_nodesMap::remove)
+
+        # a known label superseded by a new, smaller one is no longer minimal; an equal
+        # label is not removed here, the new duplicate was already dropped above
+        self.node_labels = [label for label in self.node_labels
+                            if not contains(superseded_labels, label)]
 
         # add new labels to the list of labels
         self.add_node_labels(labels)
@@ -335,6 +343,10 @@ class HSDAG:
                 self.clean_up_nodes(child)
 
     def clean_up_nodes(self, node: Node) -> None:
+        # In the DAG a node may be shared (rule 1.a); it stays alive while any parent does.
+        if node.parents:
+            return
+
         hashcode = get_hashcode(node.path_label)
         if hashcode in self.nodes_lookup:
             del self.nodes_lookup[hashcode]
@@ -343,7 +355,7 @@ class HSDAG:
             node.status = NodeStatus.PRUNED
 
         # downward clean up
-        for arc_label in node.children.keys():
-            child = node.children.get(arc_label)
-            if child is not None:
-                self.clean_up_nodes(child)
+        for child in list(node.children.values()):
+            if node in child.parents:
+                child.parents.remove(node)
+            self.clean_up_nodes(child)

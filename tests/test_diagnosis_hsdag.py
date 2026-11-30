@@ -459,7 +459,11 @@ def test_hsdag_kbdiag_all_1_neg(name, is_incremental, solver_name, use_sat4j, en
 
         profiler.print_summary(include_raw_timers=True)
         print(result[0])
-        assert result[0] == 'Diagnoses: [(mandatory) CheckR[1,1]RecEng, (mandatory) CheckR[1,1]SDC, (mandatory) CheckR[1,1]QType],[(mandatory) CheckR[1,1]RecEng, (alternative) RecEng[1,1]UBRec CBRec, (optional) CheckR[0,1]Stat, (mandatory) CheckR[1,1]QType, (or) QType[1,2]MulChoice ImgAnaTask, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (optional) CheckR[0,1]Stat, (mandatory) CheckR[1,1]QType, (or) QType[1,2]MulChoice ImgAnaTask, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (alternative) RecEng[1,1]UBRec CBRec, (mandatory) CheckR[1,1]QType, (or) QType[1,2]MulChoice ImgAnaTask, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (alternative) RecEng[1,1]UBRec CBRec, (optional) CheckR[0,1]Stat, (mandatory) CheckR[1,1]QType, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (mandatory) CheckR[1,1]QType, (or) QType[1,2]MulChoice ImgAnaTask, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (optional) CheckR[0,1]Stat, (mandatory) CheckR[1,1]QType, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) OR[NOT[SDC][]][Stat]]'
+        assert result == [
+            'Diagnosis: [(mandatory) CheckR[1,1]RecEng, (mandatory) CheckR[1,1]SDC, '
+            '(mandatory) CheckR[1,1]QType]',
+            'Conflicts: [(mandatory) CheckR[1,1]RecEng],[(mandatory) CheckR[1,1]SDC],'
+            '[(mandatory) CheckR[1,1]QType]']
 
 
 @pytest.mark.parametrize(PARAM_SPEC, STANDARD_PARAMS)
@@ -688,9 +692,7 @@ def test_hsdag_quickxplainwithtestcases_all_1(name, is_incremental, solver_name,
         assert result[0] == ('Diagnoses: [(mandatory) CheckR[1,1]SDC, (mandatory) CheckR[1,1]RecEng, '
                              '(mandatory) CheckR[1,1]QType],[(Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], '
                              '(Constraint 1) OR[NOT[SDC][]][Stat], (mandatory) CheckR[1,1]RecEng, '
-                             '(mandatory) CheckR[1,1]QType],[(Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], '
-                             '(mandatory) CheckR[1,1]SDC, (mandatory) CheckR[1,1]RecEng, (mandatory) '
-                             'CheckR[1,1]QType]')
+                             '(mandatory) CheckR[1,1]QType]')
 
 
 @pytest.mark.parametrize(PARAM_SPEC, STANDARD_PARAMS)
@@ -709,7 +711,7 @@ def test_hsdag_quickxplainwithtestcases_all_1_neg(name, is_incremental, solver_n
                  .with_negative_testcases(negative_testcases)
                  )
 
-        builder = None if use_sat4j else PySATTestcaseBuilder.for_debugging()
+        builder = None if use_sat4j else PySATTestcaseQuickXplainBuilder.for_debugging()
         if builder is None:
             return
 
@@ -721,24 +723,8 @@ def test_hsdag_quickxplainwithtestcases_all_1_neg(name, is_incremental, solver_n
 
         profiler.print_summary(include_raw_timers=True)
         print(result[0])
-        assert result[0] == ('Diagnoses: [(mandatory) CheckR[1,1]RecEng, (mandatory) CheckR[1,1]SDC, '
-                             '(mandatory) CheckR[1,1]QType],[(mandatory) CheckR[1,1]RecEng, '
-                             '(alternative) RecEng[1,1]UBRec CBRec, (optional) CheckR[0,1]Stat, '
-                             '(mandatory) CheckR[1,1]QType, (or) QType[1,2]MulChoice ImgAnaTask, '
-                             '(Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) '
-                             'OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (optional) '
-                             'CheckR[0,1]Stat, (mandatory) CheckR[1,1]QType, (or) QType[1,2]MulChoice '
-                             'ImgAnaTask, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) '
-                             'OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (alternative) '
-                             'RecEng[1,1]UBRec CBRec, (mandatory) CheckR[1,1]QType, (or) '
-                             'QType[1,2]MulChoice ImgAnaTask, (Constraint 0) '
-                             'OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) '
-                             'OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (alternative) '
-                             'RecEng[1,1]UBRec CBRec, (optional) CheckR[0,1]Stat, (mandatory) '
-                             'CheckR[1,1]QType, (Constraint 0) OR[NOT[CBRec][]][NOT[SDC][]], (Constraint '
-                             '1) OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (mandatory) '
-                             'CheckR[1,1]QType, (or) QType[1,2]MulChoice ImgAnaTask, (Constraint 0) '
-                             'OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) '
-                             'OR[NOT[SDC][]][Stat]],[(mandatory) CheckR[1,1]RecEng, (optional) '
-                             'CheckR[0,1]Stat, (mandatory) CheckR[1,1]QType, (Constraint 0) '
-                             'OR[NOT[CBRec][]][NOT[SDC][]], (Constraint 1) OR[NOT[SDC][]][Stat]]')
+        assert result == [
+            'Diagnosis: [(mandatory) CheckR[1,1]SDC, (mandatory) CheckR[1,1]RecEng, '
+            '(mandatory) CheckR[1,1]QType]',
+            'Conflicts: [(mandatory) CheckR[1,1]SDC],[(mandatory) CheckR[1,1]RecEng],'
+            '[(mandatory) CheckR[1,1]QType]']

@@ -43,10 +43,13 @@ class KBDiagLabeler(KBDiag, IHSLabelable):
             "parameter must be an instance of KBDiagParameters"
         # assert len(parameters.set_tc) > 0, "set of test cases must not be empty"
 
+        # The path is already a conflict when B ∪ negTV fails a test case — the same
+        # background KBDiag.find_diagnosis diagnoses against.
+        background = list(parameters.set_b) + list(parameters.set_neg_tv)
         if len(parameters.set_tc) >= 1 \
-                and len(parameters.set_c) > 1 \
+                and len(parameters.set_c) >= 1 \
                 and (len(parameters.set_b) == 0
-                     or len(self.checker.is_consistent_test_cases(parameters.set_b, parameters.set_tc, True)) == 0):
+                     or len(self.checker.is_consistent_test_cases(background, parameters.set_tc, True)) == 0):
 
             set_tcp, diag = self.find_diagnosis(parameters.set_c, parameters.set_b, parameters.set_tc,
                                                 parameters.set_neg_tv)
@@ -72,8 +75,10 @@ class KBDiagLabeler(KBDiag, IHSLabelable):
         new_b = list(param_parent_node.set_b)
         new_b.append(arc_label)
 
+        # set_tcp is only computed when get_label runs; a parent that reused an existing
+        # label never ran it, so its children must keep the parent's full test-case set.
         if param_parent_node.set_tcp is None:
-            new_tc = []
+            new_tc = list(param_parent_node.set_tc)
         else:
             new_tc = list(param_parent_node.set_tcp)
 
